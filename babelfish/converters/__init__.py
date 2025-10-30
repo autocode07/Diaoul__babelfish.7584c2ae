@@ -165,11 +165,6 @@ class LanguageEquivalenceConverter(LanguageReverseConverter):
         else:
             self.from_symbol = CaseInsensitiveDict()
 
-        for alpha3, symbol in self.SYMBOLS.items():
-            self.to_symbol[alpha3] = symbol
-            self.from_symbol[symbol] = (alpha3, None, None)
-            self.codes.add(symbol)
-
     def convert(self, alpha3: str, country: str | None = None, script: str | None = None) -> str:
         try:
             return self.to_symbol[alpha3]
