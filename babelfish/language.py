@@ -115,8 +115,6 @@ class Language(metaclass=LanguageMeta):
         script: str | Script | None = None,
         unknown: str | None = None,
     ) -> None:
-        if unknown is not None and language not in LANGUAGES:
-            language = unknown
 
         if language not in LANGUAGES:
             msg = f'{language!r} is not a valid language'
