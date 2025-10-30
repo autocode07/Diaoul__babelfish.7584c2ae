@@ -197,9 +197,6 @@ class Language(metaclass=LanguageMeta):
 
     __nonzero__ = __bool__
 
-    def __repr__(self) -> str:
-        return f'<Language [{self}]>'
-
     def __str__(self) -> str:
         try:
             s = self.alpha2
