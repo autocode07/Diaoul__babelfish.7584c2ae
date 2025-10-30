@@ -184,14 +184,6 @@ class Language(metaclass=LanguageMeta):
         if name.startswith('_'):
             raise AttributeError
 
-        try:
-            alpha3 = self.alpha3
-            country = self.country.alpha2 if self.country is not None else None
-            script = self.script.code if self.script is not None else None
-            return language_converters[name].convert(alpha3, country, script)
-        except KeyError as err:
-            raise AttributeError(name) from err
-
     def __bool__(self) -> bool:
         return self.language != 'und'
 
