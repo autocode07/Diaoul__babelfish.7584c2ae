@@ -259,25 +259,31 @@ class ConverterManager(Generic[C]):
         self.converters = {}
 
     def __getitem__(self, name: str) -> C:
-        """Get a converter, lazy loading it if necessary."""
-        if name in self.converters:
-            return self.converters[name]
-        for ep in iter_entry_points(self.entry_point):
-            if ep.name == name:
-                self.converters[ep.name] = ep.load()()
-                return self.converters[ep.name]
-        for ep in (EntryPoint.parse(c) for c in self.registered_converters + self.internal_converters):
-            if ep.name == name:
-                # `require` argument of ep.load() is deprecated in newer versions of setuptools
-                if hasattr(ep, 'resolve'):
-                    plugin = ep.resolve()
-                elif hasattr(ep, '_load'):
-                    plugin = ep._load()
-                else:
-                    plugin = ep.load(require=False)  # type: ignore[call-arg]
-                self.converters[ep.name] = plugin()
-                return self.converters[ep.name]
-        raise KeyError(name)
+            """Get a converter, lazy loading it if necessary."""
+            # If converter is already loaded, return it
+            if name in self.converters:
+                return self.converters[name]
+
+            # Try to load from entry points
+            for entry_point in iter_entry_points(self.entry_point):
+                if entry_point.name == name:
+                    self.converters[name] = entry_point.load()
+                    return self.converters[name]
+
+            # Try to load from registered converters
+            for entry_point_str in self.registered_converters:
+                if EntryPoint.parse(entry_point_str).name == name:
+                    self.converters[name] = EntryPoint.parse(entry_point_str).load()
+                    return self.converters[name]
+
+            # Try to load from internal converters
+            for entry_point_str in self.internal_converters:
+                if EntryPoint.parse(entry_point_str).name == name:
+                    self.converters[name] = EntryPoint.parse(entry_point_str).load()
+                    return self.converters[name]
+
+            # If converter not found, raise KeyError
+            raise KeyError(name)
 
     def __setitem__(self, name: str, converter: C) -> None:
         """Load a converter."""
